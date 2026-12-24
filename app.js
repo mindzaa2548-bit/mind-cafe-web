@@ -2,8 +2,8 @@
 // ตั้งค่าการเชื่อมต่อ Supabase (ใช้ Project URL และ anon public key เท่านั้น)
 // ห้ามนำ service_role key มาวางในไฟล์ฝั่งหน้าเว็บเด็ดขาด!
 // =======================================================
-const SUPABASE_URL = "https://nyxoclrcjofnjxurgknx.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_yaMwQ58V3popuUJAhgVXOw_4dQ1CWPi";
+const SUPABASE_URL = 'https://nyxoclrcjofnjxurgknx.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_yaMwQ58V3popuUJAhgVXOw_4dQ1CWPi';
 
 const POINTS_PER_CUP = 10;
 const STATUS_OPTIONS = [
