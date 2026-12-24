@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>MILD Cafe — สั่งเครื่องดื่มและสะสมแต้ม</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- แถบด้านบน -->
+    <header class="topbar">
+      <div class="brand" id="brand-home" role="button" tabindex="0">
+        <span class="brand-mark">M</span>
+        <div>
+          <div class="brand-name">MILD Cafe</div>
+          <div class="brand-sub" id="db-status">กำลังเชื่อมต่อ...</div>
+        </div>
+      </div>
+      <button type="button" class="points-pill" id="top-points">
+        <span>☆</span>
+        <span id="top-points-value">120</span> แต้ม
+      </button>
+    </header>
+
+    <!-- แจ้งเตือนหากยังไม่ได้ใส่ Supabase URL / anon key -->
+    <div id="setup-banner" class="setup-banner hidden">
+      กำลังแสดงข้อมูลตัวอย่าง — ใส่ <strong>SUPABASE_URL</strong> และ <strong>SUPABASE_ANON_KEY</strong> ที่บรรทัดบนสุดของไฟล์ <code>app.js</code> เพื่อเชื่อมต่อฐานข้อมูลจริง
+    </div>
+
+    <main class="screen-wrap">
+      <!-- 1) หน้าแรก -->
+      <section id="screen-home" class="screen active">
+        <div class="hero-card">
+          <span class="chip-tag">HOUSE SIGNATURE</span>
+          <div class="hero-visual" id="hero-cup"></div>
+          <h1 class="hero-title">กาแฟเย็น MILD Cafe</h1>
+          <p class="hero-desc">อร่อยง่าย สั่งได้ทุกที่ • คาเฟ่ท้องถิ่น ชงสดทุกแก้ว</p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" id="home-btn-start">
+              เริ่มสั่งเครื่องดื่ม
+            </button>
+            <button type="button" class="btn btn-secondary" id="home-btn-club">
+              ☆ ดูแต้มสะสม MILD CLUB
+            </button>
+          </div>
+        </div>
+
+        <div class="info-strip">
+          <div class="info-item">
+            <div class="info-num">4</div>
+            <div class="info-label">เมนูแนะนำ</div>
+          </div>
+          <div class="info-divider"></div>
+          <div class="info-item">
+            <div class="info-num">+10</div>
+            <div class="info-label">แต้มต่อแก้ว</div>
+          </div>
+          <div class="info-divider"></div>
+          <div class="info-item">
+            <div class="info-num">฿0</div>
+            <div class="info-label">รับที่หน้าร้าน</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2) หน้าเลือกเมนู -->
+      <section id="screen-menu" class="screen">
+        <div class="section-head">
+          <span class="eyebrow">MILD FAVORITES</span>
+          <h2>ความอร่อยที่ลงตัว</h2>
+          <p>ชงสดจาก MILD Cafe • แตะ <strong>+</strong> เพื่อเพิ่มลงตะกร้า</p>
+        </div>
+
+        <div id="menu-grid" class="menu-grid">
+          <div class="loading-box">กำลังโหลดเมนูจากฐานข้อมูล...</div>
+        </div>
+
+        <div id="menu-floating-bar" class="floating-cart hidden">
+          <div>
+            <div class="floating-label">รายการในตะกร้า</div>
+            <div class="floating-value" id="floating-summary">0 แก้ว • ฿0</div>
+          </div>
+          <button type="button" class="btn btn-light btn-sm" id="floating-open-cart">
+            ดูตะกร้า →
+          </button>
+        </div>
+      </section>
+
+      <!-- 3) หน้าตะกร้าสินค้า -->
+      <section id="screen-cart" class="screen">
+        <div class="section-head">
+          <span class="eyebrow">YOUR ORDER</span>
+          <h2>ตะกร้าสินค้า</h2>
+          <p>ตรวจสอบเครื่องดื่มก่อนยืนยันคำสั่งซื้อ</p>
+        </div>
+
+        <div id="cart-empty" class="empty-card">
+          <div class="empty-icon">☕</div>
+          <p>ยังไม่มีเครื่องดื่มในตะกร้า</p>
+          <button type="button" class="btn btn-primary" id="cart-empty-go-menu">ไปเลือกเมนู</button>
+        </div>
+
+        <div id="cart-content" class="hidden">
+          <div class="card">
+            <div class="card-title-row">
+              <strong>รายการที่เลือก</strong>
+              <button type="button" class="link-btn" id="cart-back-menu">+ เลือกเพิ่ม</button>
+            </div>
+            <div id="cart-items" class="cart-items"></div>
+          </div>
+
+          <div class="card">
+            <label for="cart-member-select" class="field-label">สมาชิกสะสมแต้ม</label>
+            <select id="cart-member-select" class="input-select"></select>
+            <p class="field-hint">สั่งซื้อสำเร็จจะได้รับ <strong>+10 แต้มต่อแก้ว</strong></p>
+          </div>
+
+          <div class="card">
+            <strong class="card-block-title">สรุปคำสั่งซื้อ</strong>
+            <div class="summary-row">
+              <span id="cart-item-count">รวมสินค้า 0 แก้ว</span>
+              <span id="cart-subtotal">฿0</span>
+            </div>
+            <div class="summary-row">
+              <span>ค่าจัดส่ง (รับหน้าร้าน)</span>
+              <span>฿0</span>
+            </div>
+            <div class="summary-row">
+              <span>แต้มที่จะได้รับ</span>
+              <span class="accent-green" id="cart-points-gain">+0 แต้ม</span>
+            </div>
+            <div class="summary-divider"></div>
+            <div class="summary-row summary-total">
+              <span>ยอดรวมทั้งหมด</span>
+              <span id="cart-total">฿0</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-full" id="btn-submit-order">
+              สั่งซื้อเลย
+            </button>
+            <p class="center-note">รับเครื่องดื่มที่หน้าร้าน MILD Cafe</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4) หน้าสรุปผลสำเร็จ -->
+      <section id="screen-success" class="screen">
+        <div class="success-card">
+          <div id="success-mascot" class="success-mascot"></div>
+          <span class="eyebrow">MILD CAFE / ORDER CONFIRMED</span>
+          <h2>สั่งซื้อสำเร็จ!</h2>
+          <p class="success-sub">ขอบคุณที่ใช้บริการ MILD Cafe</p>
+
+          <div class="receipt-box">
+            <div class="receipt-label">หมายเลขคำสั่งซื้อ</div>
+            <div class="receipt-order-no" id="success-order-numbers">#000127</div>
+            <div class="summary-divider"></div>
+            <div id="success-items" class="receipt-items"></div>
+            <div class="summary-divider"></div>
+            <div class="summary-row summary-total">
+              <span>ยอดรวม</span>
+              <span id="success-total">฿0</span>
+            </div>
+          </div>
+
+          <div class="points-earned-badge" id="success-points">
+            ☆ ได้รับ 10 แต้มจากคำสั่งซื้อนี้
+          </div>
+
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" id="success-back-menu">
+              กลับไปที่เมนู
+            </button>
+            <button type="button" class="btn btn-secondary" id="success-go-club">
+              ดูแต้มสะสม
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5) หน้าสมาชิก / สะสมแต้ม -->
+      <section id="screen-club" class="screen">
+        <div class="section-head">
+          <span class="eyebrow">MILD CLUB</span>
+          <h2>สะสมแต้ม</h2>
+          <p>สะสมแต้มจากทุกคำสั่งซื้อเพื่อแลกสิทธิพิเศษ</p>
+        </div>
+
+        <div class="card">
+          <label for="club-member-select" class="field-label">เลือกบัญชีสมาชิก (สำหรับทดสอบ)</label>
+          <select id="club-member-select" class="input-select"></select>
+        </div>
+
+        <div class="member-card">
+          <div class="member-top">
+            <div>
+              <div class="member-tier">MILD CLUB</div>
+              <div class="member-name" id="club-member-name">น้องมายด์ ใจดี</div>
+            </div>
+            <div class="member-code" id="club-member-code">MILD-001</div>
+          </div>
+          <div class="member-points-label">คะแนนของคุณ</div>
+          <div class="member-points-value"><span id="club-points-value">120</span> <small>แต้ม</small></div>
+        </div>
+
+        <div class="section-subhead">
+          <h3>แลกแต้มรับสิทธิพิเศษ</h3>
+          <p>แจ้งพนักงานเพื่อใช้แต้มแลกของรางวัล</p>
+        </div>
+        <div id="rewards-grid" class="rewards-grid"></div>
+      </section>
+
+      <!-- 6) หน้าแอดมิน (Update สถานะออเดอร์ / เมนู) -->
+      <section id="screen-admin" class="screen">
+        <div class="section-head head-row">
+          <div>
+            <span class="eyebrow">ADMIN PANEL</span>
+            <h2>จัดการคำสั่งซื้อ</h2>
+            <p>อัปเดตสถานะจริงไปยัง Supabase</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="admin-refresh">↻ รีเฟรช</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">ออเดอร์ทั้งหมด</div>
+            <div class="stat-value" id="admin-order-count">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">ยอดขายรวม</div>
+            <div class="stat-value" id="admin-revenue">฿0</div>
+          </div>
+        </div>
+
+        <div class="section-subhead">
+          <h3>รายการคำสั่งซื้อล่าสุด</h3>
+        </div>
+        <div id="admin-orders-list" class="admin-list"></div>
+
+        <div class="section-subhead">
+          <h3>เปิด/ปิดการจำหน่ายเมนู</h3>
+        </div>
+        <div id="admin-menu-list" class="admin-list"></div>
+      </section>
+    </main>
+
+    <!-- แถบนำทางด้านล่าง -->
+    <nav class="bottom-nav" aria-label="เมนูหลัก">
+      <button type="button" class="nav-item active" data-screen="home">
+        <span class="nav-icon">🏠</span>
+        <span>หน้าแรก</span>
+      </button>
+      <button type="button" class="nav-item" data-screen="menu">
+        <span class="nav-icon">☕</span>
+        <span>เมนู</span>
+      </button>
+      <button type="button" class="nav-item" data-screen="cart">
+        <span class="nav-icon">🛒</span>
+        <span>ตะกร้า</span>
+        <span id="nav-cart-badge" class="nav-badge hidden">0</span>
+      </button>
+      <button type="button" class="nav-item" data-screen="club">
+        <span class="nav-icon">☆</span>
+        <span>แต้ม</span>
+      </button>
+      <button type="button" class="nav-item" data-screen="admin">
+        <span class="nav-icon">⚙</span>
+        <span>แอดมิน</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast แจ้งเตือน -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Modal แลกแต้มสำเร็จ -->
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-emoji">🎉</div>
+      <h3 id="modal-title">แลกของรางวัลสำเร็จ</h3>
+      <p id="modal-body"></p>
+      <button type="button" class="btn btn-primary btn-full" id="modal-close">ตกลง</button>
+    </div>
+  </div>
+
+  <!-- Supabase JS SDK v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./app.js" defer></script>
+</body>
+</html>
